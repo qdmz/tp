@@ -189,3 +189,41 @@ GET https://your-domain/api/query.php?key=yourkey&text=养老金 张三
 - **企业微信接入**：回调 URL 一键复制；表单编辑 CorpID / AgentID / Secret / Token / EncodingAESKey / 成员白名单，密钥类字段留空 = 不修改；Token 与 EncodingAESKey（43 位）可一键生成。配置顺序：先在本页保存，再去企微后台填相同 Token / EncodingAESKey 保存验签。
 - **调用日志**：展示 `cache/api.log`（API 查询）与 `cache/wecom.log`（企微查询）最近 20 行；保存/重生成动作记 `cache/api-admin.log`。
 - 安全：页面需管理员登录，表单带 CSRF token；写入 `config.php` 前自动备份、语法校验失败回滚；密钥不预填进页面源码。
+
+## QQ 查询通道（两个）
+
+### 一、个人 QQ 扫码机器人（NapCat）
+
+服务器上用 Docker 跑 NapCat（QQ 协议端），桥接服务 `tools/qq-bridge/qq_bridge.py` 接收 OneBot11 事件、调用本站查询 API、回复 QQ。管理员在后台「API接入」页扫码登录机器人小号即可，**务必用小号**（个人号自动化有风控/冻结风险）。
+
+部署要点（本站华为云实测配置）：
+
+```bash
+# NapCat 容器：端口只绑回环，数据卷持久化登录态，固定 MAC 防设备验证
+docker run -d --name tp-napcat --restart unless-stopped \
+  --memory=768m --memory-swap=1536m --mac-address 02:42:ac:11:7a:01 \
+  -e WEBUI_TOKEN=<随机强token> \
+  -v /opt/tp-napcat/config:/app/napcat/config \
+  -v /opt/tp-napcat/QQ:/app/.config/QQ \
+  -p 127.0.0.1:6099:6099 -p 127.0.0.1:3000:3000 -p 127.0.0.1:3001:3001 \
+  mlikiowa/napcat-docker:latest
+```
+
+- OneBot 配置（`config/onebot11.json`）：httpServers 开 3000、websocketServers 开 3001（messagePostFormat=array，均设 token）；httpClients 加一条上报到桥接服务 `http://172.17.0.1:3010/onebot`（172.17.0.1 为 docker0 网关）。注意：QQ 登录后 NapCat 可能生成 `onebot11_<QQ号>.json`，若未继承模板，把上述 network 配置同步过去再重启容器。
+- 桥接服务：`tools/qq-bridge/qq_bridge.py` 放 `/opt/tp-qq-bridge/`，systemd 单元见 `tools/qq-bridge/tp-qq-bridge.service`（监听 docker0 网关 172.17.0.1:3010，不对公网开放）；OneBot token 放 `/opt/tp-napcat/secrets.env`（600，`ONEBOT_TOKEN=...`）。
+- 本站 `includes/config.php` 填 `NAPCAT_WEBUI_TOKEN`（与容器一致，后台页取二维码/登录状态用）；`QQ_ALLOWED_USERS` / `QQ_ALLOWED_GROUPS` 白名单在后台页可填。
+- 用法：私聊发「低保 张三」或「查询 低保 张三」；群里 @机器人 发同样格式。非查询格式不回复，群聊未 @ 不响应。日志 `cache/qq.log`。
+- 安全：WebUI(6099)/OneBot(3000/3001) 只绑 127.0.0.1，切勿改绑 0.0.0.0；`cache/` 目录须在 nginx 禁止公网访问。
+
+### 二、QQ 开放平台官方机器人
+
+`api/qqbot.php` 是官方机器人 Webhook 回调：op=13 回调验证（ed25519 签名）、群 @ / 单聊 / 频道 @ 事件查询后经官方 API 被动回复。
+
+配置步骤：
+
+1. QQ 开放平台（q.qq.com）创建机器人，拿到 AppID / AppSecret；
+2. 后台「API接入」页「QQ官方机器人」区块填好并保存（或改 `includes/config.php` 的 `QQBOT_APP_ID` / `QQBOT_SECRET`）；
+3. 开放平台 → 机器人 → 开发设置：回调地址填 `https://你的域名/api/qqbot.php`（本站为 `https://tp.huawei.ypvps.com/api/qqbot.php`），勾选群聊 @ 消息 / 单聊消息事件；保存时平台发 op=13 验证，本站先填好配置才能通过；
+4. 群里 @机器人 或私聊发「低保 张三」即可查询。日志 `cache/qqbot.log`。未配置时接口返回 503 提示。
+
+后台「API接入」页现含四块：API 查询接口、企业微信接入、QQ扫码机器人（登录状态/扫码二维码/白名单）、QQ官方机器人（回调地址/AppID/AppSecret），及四类调用日志。

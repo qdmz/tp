@@ -77,6 +77,59 @@ function tailLog($file, $lines = 20) {
     return array_slice($all, -$lines);
 }
 
+
+/** 调用 NapCat WebUI API（仅本机 127.0.0.1:6099，token 存 config 常量，不出服务器） */
+function napcatApi($path, $payload = []) {
+    $base = defined('NAPCAT_WEBUI_URL') ? NAPCAT_WEBUI_URL : 'http://127.0.0.1:6099';
+    $token = defined('NAPCAT_WEBUI_TOKEN') ? NAPCAT_WEBUI_TOKEN : '';
+    if ($token === '') return null;
+    $call = function ($url, $data, $credential = null) {
+        $ch = curl_init($url);
+        $headers = ['Content-Type: application/json'];
+        if ($credential) $headers[] = 'Authorization: Bearer ' . $credential;
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($data),
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+        ]);
+        $resp = curl_exec($ch);
+        curl_close($ch);
+        return $resp === false ? null : json_decode($resp, true);
+    };
+    // Credential 缓存到 session（WebUI 登录有频率限制，不能每次轮询都重新登录）
+    $credential = $_SESSION['napcat_credential'] ?? null;
+    if (!$credential || time() - (int)($_SESSION['napcat_credential_at'] ?? 0) > 3000) {
+        $login = $call($base . '/api/auth/login', ['hash' => hash('sha256', $token . '.napcat')]);
+        $credential = $login['data']['Credential'] ?? null;
+        if (!$credential) return null;
+        $_SESSION['napcat_credential'] = $credential;
+        $_SESSION['napcat_credential_at'] = time();
+    }
+    $result = $call($base . $path, $payload, $credential);
+    if (!$result || ($result['code'] ?? -1) !== 0) {
+        unset($_SESSION['napcat_credential'], $_SESSION['napcat_credential_at']);
+        return null;
+    }
+    return $result['data'] ?? [];
+}
+
+function qqLoginState() {
+    $status = napcatApi('/api/QQLogin/CheckLoginStatus');
+    if ($status === null) {
+        return ['reachable' => false, 'isLogin' => false, 'uin' => '', 'nick' => '', 'qrcodeurl' => ''];
+    }
+    $info = !empty($status['isLogin']) ? napcatApi('/api/QQLogin/GetQQLoginInfo') : null;
+    return [
+        'reachable' => true,
+        'isLogin' => !empty($status['isLogin']),
+        'uin' => (string)($info['uin'] ?? ''),
+        'nick' => (string)($info['nick'] ?? ''),
+        'qrcodeurl' => (string)($status['qrcodeurl'] ?? ''),
+    ];
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     if (!hash_equals($csrf, (string)($_POST['csrf_token'] ?? ''))) {
@@ -126,6 +179,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (Exception $e) {
             $error = '保存失败: ' . $e->getMessage();
         }
+    } elseif ($action === 'qq_status' || $action === 'qq_refresh_qr') {
+        header('Content-Type: application/json; charset=utf-8');
+        if ($action === 'qq_refresh_qr') {
+            napcatApi('/api/QQLogin/RefreshQRcode');
+        }
+        echo json_encode(qqLoginState(), JSON_UNESCAPED_UNICODE);
+        exit();
+    } elseif ($action === 'save_qq') {
+        try {
+            updateConfigConstants($config_file, [
+                'QQ_ALLOWED_USERS'  => trim($_POST['qq_allowed_users'] ?? ''),
+                'QQ_ALLOWED_GROUPS' => trim($_POST['qq_allowed_groups'] ?? ''),
+            ]);
+            logAdminAction($cache_dir, 'save_qq_whitelist', $admin['username']);
+            header('Location: api-config.php?msg=' . urlencode('QQ扫码机器人白名单已保存，桥接服务下条消息起生效。'));
+            exit();
+        } catch (Exception $e) {
+            $error = '保存失败: ' . $e->getMessage();
+        }
+    } elseif ($action === 'save_qqbot') {
+        try {
+            $values = ['QQBOT_APP_ID' => trim($_POST['qqbot_app_id'] ?? '')];
+            $secret = trim($_POST['qqbot_secret'] ?? '');
+            if ($secret !== '') {
+                $values['QQBOT_SECRET'] = $secret;
+            }
+            updateConfigConstants($config_file, $values);
+            logAdminAction($cache_dir, 'save_qqbot', $admin['username']);
+            header('Location: api-config.php?msg=' . urlencode('QQ官方机器人配置已保存。现在去 QQ 开放平台填回调地址并保存验证。'));
+            exit();
+        } catch (Exception $e) {
+            $error = '保存失败: ' . $e->getMessage();
+        }
     }
 }
 if (isset($_GET['msg'])) {
@@ -146,9 +232,25 @@ $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' :
 $base = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? '');
 $query_url  = $base . '/api/query.php';
 $wecom_url  = $base . '/api/wecom.php';
+$qqbot_url  = $base . '/api/qqbot.php';
+
+
+$qq_allowed_users  = defined('QQ_ALLOWED_USERS') ? QQ_ALLOWED_USERS : '';
+$qq_allowed_groups = defined('QQ_ALLOWED_GROUPS') ? QQ_ALLOWED_GROUPS : '';
+$qqbot_app_id      = defined('QQBOT_APP_ID') ? QQBOT_APP_ID : '';
+$qqbot_secret_set  = defined('QQBOT_SECRET') && QQBOT_SECRET !== '';
+$qqbot_ready       = $qqbot_app_id !== '' && $qqbot_secret_set;
+$qq_state          = qqLoginState();
+$bridge_ok = false;
+$ch = curl_init('http://172.17.0.1:3010/');
+curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 3]);
+$bridge_ok = curl_exec($ch) !== false && curl_getinfo($ch, CURLINFO_RESPONSE_CODE) === 200;
+curl_close($ch);
 
 $api_log   = tailLog($cache_dir . '/api.log');
 $wecom_log = tailLog($cache_dir . '/wecom.log');
+$qq_log    = tailLog($cache_dir . '/qq.log');
+$qqbot_log = tailLog($cache_dir . '/qqbot.log');
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -304,6 +406,70 @@ POST <?= escape($query_url) ?>   参数: key=API密钥, text=低保 张三</pre>
             </div>
         </div>
 
+
+        <div class="card">
+            <h2><i class="fab fa-qq"></i> QQ扫码机器人（个人号）
+                <span id="qqLoginBadge"><?= $qq_state['isLogin'] ? '<span class="status-ok">（已登录 ' . escape($qq_state['uin']) . '）</span>' : '<span class="status-no">（未登录）</span>' ?></span></h2>
+            <p class="hint" style="margin-bottom:12px;">桥接服务 tp-qq-bridge：<?= $bridge_ok ? '<span class="status-ok">运行中</span>' : '<span class="status-no">未响应（查服务器 systemd）</span>' ?>。
+            用手机 QQ 扫下方二维码登录机器人小号（务必用小号，个人号自动化有风控/冻结风险）。
+            登录后私聊发「低保 张三」、群里 @机器人 发同样格式即可查询；非查询格式不回复。</p>
+            <div id="qqQrBox" style="text-align:center; margin:16px 0; <?= $qq_state['isLogin'] ? 'display:none;' : '' ?>">
+                <div id="qqQr" style="display:inline-block; padding:12px; background:#fff; border:1px solid #eee; border-radius:8px;"></div>
+                <p class="hint" id="qqQrHint"><?= $qq_state['reachable'] ? '二维码约 2 分钟过期，过期点刷新' : 'NapCat 未响应，请查服务器容器 tp-napcat 是否运行' ?></p>
+                <button type="button" class="btn btn-light" onclick="refreshQr()"><i class="fas fa-sync-alt"></i> 刷新二维码</button>
+            </div>
+            <p id="qqLoggedInfo" style="<?= $qq_state['isLogin'] ? '' : 'display:none;' ?>">
+                已登录：<strong><?= escape($qq_state['nick']) ?></strong>（<?= escape($qq_state['uin']) ?>）</p>
+            <form method="POST" style="margin-top:16px;">
+                <input type="hidden" name="csrf_token" value="<?= escape($csrf) ?>">
+                <input type="hidden" name="action" value="save_qq">
+                <div class="form-group">
+                    <label>允许查询的 QQ 号（逗号分隔，留空 = 私聊全开）</label>
+                    <input type="text" name="qq_allowed_users" value="<?= escape($qq_allowed_users) ?>" placeholder="123456,789012">
+                </div>
+                <div class="form-group">
+                    <label>允许查询的群号（逗号分隔，留空 = 所有群仅 @ 时响应）</label>
+                    <input type="text" name="qq_allowed_groups" value="<?= escape($qq_allowed_groups) ?>" placeholder="987654321">
+                    <p class="hint">名单数据敏感，建议填写白名单。保存后桥接服务下条消息起生效，无需重启。</p>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存白名单</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2><i class="fab fa-qq"></i> QQ官方机器人（开放平台）
+                <?= $qqbot_ready ? '<span class="status-ok">（已配置）</span>' : '<span class="status-no">（未配置完整）</span>' ?></h2>
+            <div class="form-group">
+                <label>回调地址（填到 QQ 开放平台机器人「开发设置 → 回调地址」）</label>
+                <div class="row">
+                    <input type="text" id="qqbotUrl" readonly value="<?= escape($qqbot_url) ?>">
+                    <button type="button" class="btn btn-light" onclick="copyText('qqbotUrl')"><i class="fas fa-copy"></i> 复制</button>
+                </div>
+            </div>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?= escape($csrf) ?>">
+                <input type="hidden" name="action" value="save_qqbot">
+                <div class="form-group">
+                    <label>AppID</label>
+                    <input type="text" name="qqbot_app_id" value="<?= escape($qqbot_app_id) ?>" placeholder="开放平台机器人 AppID">
+                </div>
+                <div class="form-group">
+                    <label>AppSecret <?= $qqbot_secret_set ? '（已设置，留空不修改）' : '（未设置）' ?></label>
+                    <input type="password" name="qqbot_secret" value="" placeholder="<?= $qqbot_secret_set ? '••••••••（留空不修改）' : '开放平台机器人 AppSecret' ?>" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存官方机器人配置</button>
+            </form>
+            <div class="form-group" style="margin-top:20px;">
+                <label>配置顺序</label>
+                <ol class="steps">
+                    <li>在 QQ 开放平台（q.qq.com）创建机器人，拿到 AppID / AppSecret；</li>
+                    <li>先在本页填好并保存；</li>
+                    <li>再去开放平台 → 机器人 → 开发设置：回调地址填上方 URL，勾选群聊 @ 消息 / 单聊消息事件，保存时平台发验证请求，本站签名校验通过即配置成功；</li>
+                    <li>群里 @机器人 或私聊发「低保 张三」即可查询。</li>
+                </ol>
+            </div>
+        </div>
+
         <div class="card">
             <h2><i class="fas fa-list-alt"></i> 最近调用日志</h2>
             <div class="form-group">
@@ -313,6 +479,14 @@ POST <?= escape($query_url) ?>   参数: key=API密钥, text=低保 张三</pre>
             <div class="form-group">
                 <label>企业微信查询（cache/wecom.log，最近 20 行）</label>
                 <div class="logbox"><?= $wecom_log ? escape(implode("\n", $wecom_log)) : '暂无记录' ?></div>
+            </div>
+            <div class="form-group">
+                <label>QQ扫码机器人查询（cache/qq.log，最近 20 行）</label>
+                <div class="logbox"><?= $qq_log ? escape(implode("\n", $qq_log)) : '暂无记录' ?></div>
+            </div>
+            <div class="form-group">
+                <label>QQ官方机器人查询（cache/qqbot.log，最近 20 行）</label>
+                <div class="logbox"><?= $qqbot_log ? escape(implode("\n", $qqbot_log)) : '暂无记录' ?></div>
             </div>
         </div>
     </div>
@@ -361,6 +535,44 @@ POST <?= escape($query_url) ?>   参数: key=API密钥, text=低保 张三</pre>
     }
     function genToken() { document.getElementById('wecomToken').value = randomStr(32); }
     function genAesKey() { document.getElementById('wecomAesKey').value = randomStr(43); }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+    var qqQrObj = null, qqLastQrUrl = '';
+    function renderQr(url) {
+        if (!url || url === qqLastQrUrl) return;
+        qqLastQrUrl = url;
+        var box = document.getElementById('qqQr');
+        box.innerHTML = '';
+        qqQrObj = new QRCode(box, {text: url, width: 220, height: 220});
+    }
+    function applyQqState(d) {
+        if (!d) return;
+        if (d.isLogin) {
+            document.getElementById('qqQrBox').style.display = 'none';
+            var info = document.getElementById('qqLoggedInfo');
+            info.style.display = '';
+            info.innerHTML = '已登录：<strong></strong>（' + (d.uin || '') + '）';
+            info.querySelector('strong').textContent = d.nick || '';
+            document.getElementById('qqLoginBadge').innerHTML = '<span class="status-ok">（已登录 ' + (d.uin || '') + '）</span>';
+        } else {
+            document.getElementById('qqQrBox').style.display = '';
+            if (!d.reachable) {
+                document.getElementById('qqQrHint').textContent = 'NapCat 未响应，请查服务器容器 tp-napcat 是否运行';
+            }
+            renderQr(d.qrcodeurl);
+        }
+    }
+    function qqAction(action) {
+        var fd = new FormData();
+        fd.append('action', action);
+        fd.append('csrf_token', csrfToken);
+        return fetch('api-config.php', {method: 'POST', body: fd}).then(function(r){ return r.json(); });
+    }
+    function refreshQr() { qqLastQrUrl = ''; qqAction('qq_refresh_qr').then(applyQqState); }
+    applyQqState(<?= json_encode($qq_state, JSON_UNESCAPED_UNICODE) ?>);
+    setInterval(function(){ qqAction('qq_status').then(applyQqState).catch(function(){}); }, 3000);
     </script>
 </body>
 </html>

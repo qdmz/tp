@@ -1,0 +1,13 @@
+[Unit]
+Description=tp QQ query bridge (NapCat OneBot -> tp query API)
+After=network.target docker.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/tp-qq-bridge/qq_bridge.py
+Environment=TP_QQ_BRIDGE_ADDR=172.17.0.1
+Environment=TP_QQ_BRIDGE_PORT=3010
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -42,3 +42,16 @@ define('WECOM_TOKEN', '');            // 回调 Token（企微后台生成/自�
 define('WECOM_ENCODING_AES_KEY', ''); // 回调 EncodingAESKey（43 位，两边一致）
 // 可选：允许查询的成员 UserID 白名单，逗号分隔；空 = 不限制。名单数据敏感，建议填写
 define('WECOM_ALLOWED_USERS', '');
+
+// QQ扫码机器人（个人号，NapCat + tools/qq-bridge 桥接服务使用）
+// 允许查询的 QQ 号 / 群号白名单，逗号分隔；空 = 私聊全开、群聊仅 @ 时响应。名单数据敏感，建议填写
+define('QQ_ALLOWED_USERS', '');
+define('QQ_ALLOWED_GROUPS', '');
+// NapCat WebUI（仅本机回环，后台「API接入」页取登录二维码/状态用；token 与 NapCat webui.json 一致）
+define('NAPCAT_WEBUI_URL', 'http://127.0.0.1:6099');
+define('NAPCAT_WEBUI_TOKEN', '');
+
+// QQ 开放平台官方机器人（api/qqbot.php 使用；q.qq.com 创建机器人后填 AppID / AppSecret）
+// 未填写时回调接口返回 503 提示，不影响其它通道
+define('QQBOT_APP_ID', '');
+define('QQBOT_SECRET', '');

@@ -35,71 +35,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>用户注册 - Excel数据查询系统</title>
-    <style>
-        /* 注册页面的样式，可以参考登录页面的样式 */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        
-        .register-container {
-            width: 100%;
-            max-width: 500px;
-        }
-        
-        .register-box {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            padding: 40px;
-        }
-        
-        /* 其他样式... */
-    
-/* --- 全站统一（app.css 规范注入） --- */
-.unify-fix button[type="submit"], .unify-fix .btn-submit {
-    background: #2c5f8a !important;
-    border: 0 !important;
-    color: #fff !important;
-}
-.unify-fix button[type="submit"]:hover { background: #1f4666 !important; }
-.unify-fix .alert-danger, .unify-fix .alert-success,
-.unify-fix .error-message, .unify-fix .success-message {
-    border-radius: 8px !important;
-    border: 1px solid #dde4ec !important;
-    padding: 11px 14px !important;
-    font-size: 13px !important;
-}
-/* 后台页 nav 文字改深色（header 背景保持渐变） */
-.unify-fix nav a, .unify-fix nav span {
-    color: #fff !important;
-}
-.unify-fix .login-box, .unify-fix .register-container {
-    max-width: 480px !important;
-}
-.unify-fix .password-container, .unify-fix .change-password-container {
-    max-width: 600px !important;
-}
-</style>
-</head>
-<body class="unify-fix">
+<?php $title = "用户注册"; $showNav = true; require_once __DIR__ . "/../includes/header.php"; ?>
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2><i class="fas fa-user-plus"></i> 用户注册</h2>
+            <p>Excel数据查询系统</p>
+        </div>
+        <div class="auth-body">
     <div class="register-container">
         <div class="register-box">
             <h1 style="text-align: center; margin-bottom: 30px; color: #2c3e50;">
@@ -175,5 +118,4 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </div>
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</body>
-</html>
+<?php require_once __DIR__ . "/../includes/footer.php"; ?>

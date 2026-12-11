@@ -125,7 +125,7 @@ POST api/query.php  (key=xxx&text=养老金 张三)
 
 | 参数 | 说明 |
 |------|------|
-| `key` | API 密钥（部署时在 `api/query.php` 或环境变量 `API_KEY` 设置） |
+| `key` | API 密钥（在 `includes/config.php` 的 `API_KEY` 或环境变量 `API_KEY` 设置；未配置或为 `changeme` 时接口拒绝服务） |
 | `text` | 查询内容，格式：`查询类型 关键词` |
 
 ### 查询格式
@@ -159,3 +159,23 @@ GET https://your-domain/api/query.php?key=yourkey&text=养老金 张三
 ```
 
 返回 JSON，机器人提取 `text` 字段回复用户即可。
+
+## 企业微信自建应用回调
+
+`api/wecom.php` 是企业微信自建应用的回调中间层：成员在应用里发「查询类型 关键词」（如 `低保 张三`），本站验签解密、内部查询后被动回复结果文本。非文本消息回复使用说明。
+
+### 配置步骤
+
+1. 本站 `includes/config.php` 填写（模板见 `includes/config.sample.php`）：
+   - `WECOM_CORP_ID`：企业 ID
+   - `WECOM_AGENT_ID`：自建应用 AgentId
+   - `WECOM_SECRET`：自建应用 Secret（被动回复可不填，主动发消息时用）
+   - `WECOM_TOKEN` / `WECOM_ENCODING_AES_KEY`：回调 Token 与 EncodingAESKey，与企微后台一致
+   - `WECOM_ALLOWED_USERS`（可选）：允许查询的成员 UserID 白名单，逗号分隔，空 = 不限制。名单数据敏感，建议填写
+2. 企业微信管理后台 → 应用管理 → 自建应用 → 接收消息 → 设置 API 接收：
+   - URL：`https://你的域名/api/wecom.php`（本站为 `https://tp.huawei.ypvps.com/api/wecom.php`）
+   - Token / EncodingAESKey：填与本站 config 相同的值（EncodingAESKey 为 43 位）
+   - 保存时企微会发 GET 验签请求，本站解密 echostr 返回明文即验证通过
+3. 未填写上述配置时，回调接口返回 503「企业微信回调未配置」，不影响网页与 API 查询。
+
+查询日志写在 `cache/wecom.log`（时间 / 成员 / 查询词 / 结果条数，不记录密钥与结果数据）。企微文本消息上限 2048 字节，结果过长会自动截断并提示缩小关键词。

@@ -12,11 +12,11 @@ require_once __DIR__ . '/../includes/database.php';
 require_once __DIR__ . '/../includes/excel-reader.php';
 
 // API 密钥（部署时修改）
-$API_KEY = getenv('API_KEY') ?: 'changeme';
+$API_KEY = defined('API_KEY') ? API_KEY : (getenv('API_KEY') ?: '');
 
-// 验证密钥
+// 验证密钥（未配置或仍为默认占位时拒绝服务）
 $key = $_GET['key'] ?? $_POST['key'] ?? '';
-if ($key !== $API_KEY) {
+if ($API_KEY === '' || $API_KEY === 'changeme' || !hash_equals($API_KEY, (string)$key)) {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => '密钥无效']);
     exit;

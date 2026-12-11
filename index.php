@@ -705,3 +705,6 @@ if ($isLoggedIn) {
         w.onload = function() { w.focus(); setTimeout(function() { w.print(); }, 500); };
     }
     
+    </script>
+</body>
+</html>

@@ -682,10 +682,6 @@ $stats = $userManager->getStatistics();
     
     <script>
     // 标签页切换
-    // 编辑用户弹窗
-    }
-    }
-    }
 
     function showTab(tabName) {
         // 隐藏所有标签页

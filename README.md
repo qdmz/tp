@@ -160,7 +160,7 @@ GET https://your-domain/api/query.php?key=yourkey&text=养老金 张三
 
 返回 JSON，机器人提取 `text` 字段回复用户即可。
 
-## 企业微信自建应用回调
+## 企业微信回调（自建应用 / 智能机器人）
 
 `api/wecom.php` 是企业微信自建应用的回调中间层：成员在应用里发「查询类型 关键词」（如 `低保 张三`），本站验签解密、内部查询后被动回复结果文本。非文本消息回复使用说明。
 
@@ -177,6 +177,8 @@ GET https://your-domain/api/query.php?key=yourkey&text=养老金 张三
    - Token / EncodingAESKey：填与本站 config 相同的值（EncodingAESKey 为 43 位）
    - 保存时企微会发 GET 验签请求，本站解密 echostr 返回明文即验证通过
 3. 未填写上述配置时，回调接口返回 503「企业微信回调未配置」，不影响网页与 API 查询。
+
+智能机器人（API 模式、URL 回调）同样可用：创建机器人时只填 URL / Token / EncodingAESKey 三项（无 CorpID / AgentID / Secret，后台「API接入」页对应项留空即可）；EncodingAESKey 须为纯字母数字 43 位（含 `+`、`/` 会被企微拒绝）。智能机器人消息为 JSON 格式，回复由本站同步加密返回 stream 类型消息。
 
 查询日志写在 `cache/wecom.log`（时间 / 成员 / 查询词 / 结果条数，不记录密钥与结果数据）。企微文本消息上限 2048 字节，结果过长会自动截断并提示缩小关键词。
 

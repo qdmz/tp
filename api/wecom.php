@@ -15,7 +15,7 @@ $WECOM_TOKEN = defined('WECOM_TOKEN') ? trim((string)WECOM_TOKEN) : '';
 $WECOM_AES_KEY = defined('WECOM_ENCODING_AES_KEY') ? trim((string)WECOM_ENCODING_AES_KEY) : '';
 $WECOM_CORP_ID = defined('WECOM_CORP_ID') ? trim((string)WECOM_CORP_ID) : '';
 
-if ($WECOM_TOKEN === '' || $WECOM_AES_KEY === '' || $WECOM_CORP_ID === '') {
+if ($WECOM_TOKEN === '' || $WECOM_AES_KEY === '') {
     http_response_code(503);
     header('Content-Type: text/plain; charset=utf-8');
     echo '企业微信回调未配置：请在后台「API接入」页填写企业微信配置';
@@ -59,7 +59,8 @@ function wecom_decrypt($encrypt, $encodingAesKey, $corpId) {
     $msgLen = unpack('N', substr($plain, 16, 4))[1];
     $msg = substr($plain, 20, $msgLen);
     $fromCorpId = substr($plain, 20 + $msgLen);
-    if ($fromCorpId !== $corpId) return null;
+    $GLOBALS['WECOM_RECEIVE_ID'] = $fromCorpId;
+    if ($corpId !== '' && $fromCorpId !== $corpId) return null;
     return $msg;
 }
 
@@ -161,6 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 $rawBody = file_get_contents('php://input');
 $xml = @simplexml_load_string($rawBody, 'SimpleXMLElement', LIBXML_NOCDATA);
 $encrypt = ($xml !== false && isset($xml->Encrypt)) ? (string)$xml->Encrypt : '';
+if ($encrypt === '') { $j = json_decode($rawBody, true); if (is_array($j)) $encrypt = (string)($j['encrypt'] ?? $j['Encrypt'] ?? ''); }
 if ($encrypt === '' || !hash_equals(wecom_signature($WECOM_TOKEN, $timestamp, $nonce, $encrypt), $msgSignature)) {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
@@ -174,15 +176,24 @@ if ($plainXml === null) {
     echo '解密失败';
     exit;
 }
+$isJson = false; $responseUrl = ''; $jsonContent = '';
 $msgXml = @simplexml_load_string($plainXml, 'SimpleXMLElement', LIBXML_NOCDATA);
 if ($msgXml === false) {
-    http_response_code(400);
-    exit;
+    $j = json_decode($plainXml, true);
+    if (!is_array($j)) { http_response_code(400); exit; }
+    $isJson = true;
+    $fromUser = (string)($j['from']['userid'] ?? '');
+    $toUser = (string)($j['aibotid'] ?? '');
+    $msgType = (string)($j['msgtype'] ?? '');
+    $agentId = '';
+    $jsonContent = trim((string)($j['text']['content'] ?? ''));
+    $responseUrl = (string)($j['response_url'] ?? '');
+} else {
+    $fromUser = (string)($msgXml->FromUserName ?? '');
+    $toUser = (string)($msgXml->ToUserName ?? '');
+    $msgType = (string)($msgXml->MsgType ?? '');
+    $agentId = (string)($msgXml->AgentID ?? (defined('WECOM_AGENT_ID') ? WECOM_AGENT_ID : ''));
 }
-$fromUser = (string)($msgXml->FromUserName ?? '');
-$toUser = (string)($msgXml->ToUserName ?? '');
-$msgType = (string)($msgXml->MsgType ?? '');
-$agentId = (string)($msgXml->AgentID ?? (defined('WECOM_AGENT_ID') ? WECOM_AGENT_ID : ''));
 
 $help = "发送「查询类型 关键词」即可查询\n例如：低保 张三";
 $replyText = $help;
@@ -196,12 +207,12 @@ if ($allowed !== '') {
         $replyText = '无查询权限，请联系管理员开通';
         wecom_log($fromUser, '(无权限)', 0);
     } elseif ($msgType === 'text') {
-        $queryText = trim((string)($msgXml->Content ?? ''));
+        $queryText = $isJson ? $jsonContent : trim((string)($msgXml->Content ?? ''));
         list($replyText, $resultCount) = wecom_query($queryText);
         wecom_log($fromUser, $queryText, $resultCount);
     }
 } elseif ($msgType === 'text') {
-    $queryText = trim((string)($msgXml->Content ?? ''));
+    $queryText = $isJson ? $jsonContent : trim((string)($msgXml->Content ?? ''));
     list($replyText, $resultCount) = wecom_query($queryText);
     wecom_log($fromUser, $queryText, $resultCount);
 }
@@ -211,6 +222,15 @@ if (strlen($replyText) > 1900) {
     $replyText = mb_strcut($replyText, 0, 1850, 'UTF-8') . "\n…（结果过长已截断，请缩小关键词或登录网页查询）";
 }
 
+if ($isJson) {
+    $replyJson = json_encode(['msgtype' => 'stream', 'stream' => ['id' => bin2hex(random_bytes(8)), 'finish' => true, 'content' => $replyText]], JSON_UNESCAPED_UNICODE);
+    $rid = $GLOBALS['WECOM_RECEIVE_ID'] ?? '';
+    $enc = wecom_encrypt($replyJson, $WECOM_AES_KEY, $rid);
+    $ts = (string)time(); $nc = bin2hex(random_bytes(8));
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['encrypt' => $enc, 'msgsignature' => wecom_signature($WECOM_TOKEN, $ts, $nc, $enc), 'timestamp' => $ts, 'nonce' => $nc]);
+    exit;
+}
 $replyXml = '<xml>'
     . '<ToUserName><![CDATA[' . $fromUser . ']]></ToUserName>'
     . '<FromUserName><![CDATA[' . $toUser . ']]></FromUserName>'

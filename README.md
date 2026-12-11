@@ -125,7 +125,7 @@ POST api/query.php  (key=xxx&text=养老金 张三)
 
 | 参数 | 说明 |
 |------|------|
-| `key` | API 密钥（在 `includes/config.php` 的 `API_KEY` 或环境变量 `API_KEY` 设置；未配置或为 `changeme` 时接口拒绝服务） |
+| `key` | API 密钥（后台「API接入」页查看/重新生成，或在 `includes/config.php` 的 `API_KEY` 设置；未配置或为 `changeme` 时接口拒绝服务） |
 | `text` | 查询内容，格式：`查询类型 关键词` |
 
 ### 查询格式
@@ -166,7 +166,7 @@ GET https://your-domain/api/query.php?key=yourkey&text=养老金 张三
 
 ### 配置步骤
 
-1. 本站 `includes/config.php` 填写（模板见 `includes/config.sample.php`）：
+1. 后台「API接入」页填写企业微信配置并保存（或手动改 `includes/config.php`，模板见 `includes/config.sample.php`）：
    - `WECOM_CORP_ID`：企业 ID
    - `WECOM_AGENT_ID`：自建应用 AgentId
    - `WECOM_SECRET`：自建应用 Secret（被动回复可不填，主动发消息时用）
@@ -179,3 +179,13 @@ GET https://your-domain/api/query.php?key=yourkey&text=养老金 张三
 3. 未填写上述配置时，回调接口返回 503「企业微信回调未配置」，不影响网页与 API 查询。
 
 查询日志写在 `cache/wecom.log`（时间 / 成员 / 查询词 / 结果条数，不记录密钥与结果数据）。企微文本消息上限 2048 字节，结果过长会自动截断并提示缩小关键词。
+
+
+## 后台「API接入」页
+
+管理员登录后，顶部菜单「API接入」（`admin/api-config.php`）集中管理接入配置，不必手改配置文件：
+
+- **API 查询接口**：接口地址一键复制；API 密钥掩码显示，点击「显示/复制」才取回；「重新生成密钥」生成随机强密钥写入 `config.php`，旧密钥立即失效。
+- **企业微信接入**：回调 URL 一键复制；表单编辑 CorpID / AgentID / Secret / Token / EncodingAESKey / 成员白名单，密钥类字段留空 = 不修改；Token 与 EncodingAESKey（43 位）可一键生成。配置顺序：先在本页保存，再去企微后台填相同 Token / EncodingAESKey 保存验签。
+- **调用日志**：展示 `cache/api.log`（API 查询）与 `cache/wecom.log`（企微查询）最近 20 行；保存/重生成动作记 `cache/api-admin.log`。
+- 安全：页面需管理员登录，表单带 CSRF token；写入 `config.php` 前自动备份、语法校验失败回滚；密钥不预填进页面源码。

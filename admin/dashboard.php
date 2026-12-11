@@ -161,6 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['rename_file'])) {
                 <a href="upload.php"><i class="fas fa-upload"></i> 上传文件</a>
                 <a href="change-password.php"><i class="fas fa-key"></i> 修改密码</a>
                 <a href="settings.php"><i class="fas fa-cog"></i> 系统设置</a>
+                <a href="api-config.php"><i class="fas fa-plug"></i> API接入</a>
                 <a href="../index.php" target="_blank"><i class="fas fa-external-link-alt"></i> 前台查看</a>
                 <a href="logout.php"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
             </nav>

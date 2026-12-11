@@ -18,7 +18,7 @@ $WECOM_CORP_ID = defined('WECOM_CORP_ID') ? trim((string)WECOM_CORP_ID) : '';
 if ($WECOM_TOKEN === '' || $WECOM_AES_KEY === '' || $WECOM_CORP_ID === '') {
     http_response_code(503);
     header('Content-Type: text/plain; charset=utf-8');
-    echo '企业微信回调未配置：请在 includes/config.php 填写 WECOM_CORP_ID / WECOM_TOKEN / WECOM_ENCODING_AES_KEY';
+    echo '企业微信回调未配置：请在后台「API接入」页填写企业微信配置';
     exit;
 }
 

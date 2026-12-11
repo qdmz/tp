@@ -11,12 +11,22 @@ require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/database.php';
 require_once __DIR__ . '/../includes/excel-reader.php';
 
-// API 密钥（部署时修改）
+
+// 调用日志（时间/IP/查询词/条数，不记密钥）
+function logApiCall($text, $result) {
+    $line = date('Y-m-d H:i:s') . ' ip=' . ($_SERVER['REMOTE_ADDR'] ?? '-')
+          . ' text=' . str_replace(["\r","\n"], ' ', (string)$text)
+          . ' result=' . $result . "\n";
+    @file_put_contents(__DIR__ . '/../cache/api.log', $line, FILE_APPEND);
+}
+
+// API 密钥（后台「API接入」页管理）
 $API_KEY = defined('API_KEY') ? API_KEY : (getenv('API_KEY') ?: '');
 
 // 验证密钥（未配置或仍为默认占位时拒绝服务）
 $key = $_GET['key'] ?? $_POST['key'] ?? '';
 if ($API_KEY === '' || $API_KEY === 'changeme' || !hash_equals($API_KEY, (string)$key)) {
+    logApiCall($_GET['text'] ?? $_POST['text'] ?? '', 'auth_failed');
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => '密钥无效']);
     exit;
@@ -53,6 +63,7 @@ foreach ($files as $file) {
 }
 
 if (!$matchedFile) {
+    logApiCall($text, 'file_not_found');
     echo json_encode([
         'success' => false,
         'message' => "未找到包含「{$fileKeyword}」的文件，请确认文件名"
@@ -101,6 +112,7 @@ try {
         $lines[] = "未找到匹配记录";
     }
     
+    logApiCall($text, 'total=' . $total);
     echo json_encode([
         'success' => true,
         'message' => "查询完成，共 {$total} 条",

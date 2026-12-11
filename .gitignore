@@ -1,0 +1,36 @@
+# 用户数据文件
+uploads/
+
+# 缓存
+cache/
+
+# 日志
+logs/
+
+# 配置文件（含敏感信息）
+includes/config.php
+
+# 环境文件
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.tmp
+*.log
+
+# PHPExcel测试数据
+lib/PHPExcel/PHPExcel/unitTests/
+
+# 备份文件
+*.bak
+*.backup

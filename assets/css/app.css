@@ -1,0 +1,363 @@
+/* ============================================================
+   app.css - 全站统一规范（Excel数据查询系统）
+   设计原则：克制配色、细边框、无大渐变、表单宽度统一
+   ============================================================ */
+
+:root {
+    --primary: #2c5f8a;
+    --primary-dark: #1f4666;
+    --primary-light: #eaf2f8;
+    --border: #dde4ec;
+    --bg: #f4f6f9;
+    --text: #2d3748;
+    --text-light: #718096;
+    --danger: #c0392b;
+    --success: #1e8e5a;
+    --radius: 8px;
+}
+
+/* ---------- 后台页统一框架 ---------- */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px;
+}
+
+header {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(16, 42, 67, 0.06);
+}
+
+header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+header h1 i {
+    color: var(--primary);
+}
+
+/* 顶部导航：克制细边框风格 */
+nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+nav a, nav span {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+nav a:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+nav a.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+nav span.welcome {
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+/* ---------- 统一表单宽度（登录/注册/改密） ---------- */
+.app-form {
+    max-width: 480px;
+    margin: 40px auto;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 40px;
+    box-shadow: 0 2px 10px rgba(16, 42, 67, 0.08);
+}
+
+.app-form h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    text-align: center;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.app-form .subtitle {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+/* 表单控件统一 */
+.app-form label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 16px 0 6px;
+}
+
+.app-form input[type="text"],
+.app-form input[type="password"],
+.app-form input[type="email"],
+.app-form select,
+.app-form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--text);
+    background: #fff;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+.app-form input:focus, .app-form select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(44, 95, 138, 0.12);
+}
+
+.app-form .btn-primary {
+    width: 100%;
+    margin-top: 24px;
+    padding: 11px;
+    background: var(--primary);
+    color: #fff;
+    border: 0;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.app-form .btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.app-form .form-footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+}
+
+.app-form .form-footer a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.app-form .form-footer a:hover {
+    text-decoration: underline;
+}
+
+/* 提示条统一 */
+.alert {
+    padding: 11px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 16px;
+    border: 1px solid;
+}
+
+.alert-danger {
+    background: #fdf0ee;
+    border-color: #f5c6c0;
+    color: var(--danger);
+}
+
+.alert-success {
+    background: #edf7f1;
+    border-color: #bfe3cd;
+    color: var(--success);
+}
+
+/* ---------- 内容卡片 ---------- */
+.card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(16, 42, 67, 0.05);
+}
+
+.card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ---------- 表格统一 ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+table th {
+    background: var(--bg);
+    color: var(--text-light);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+}
+
+table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* 状态徽章 */
+.status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-active {
+    background: #edf7f1;
+    color: var(--success);
+    border: 1px solid #bfe3cd;
+}
+
+.status-inactive {
+    background: #fdf0ee;
+    color: var(--danger);
+    border: 1px solid #f5c6c0;
+}
+
+/* ---------- 按钮统一 ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.btn-danger {
+    border-color: #f5c6c0;
+    color: var(--danger);
+    background: #fdf0ee;
+}
+
+.btn-danger:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+}
+
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+/* 弹窗 */
+.modal-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 42, 67, 0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-mask.show {
+    display: flex;
+}
+
+.modal {
+    background: #fff;
+    border-radius: 12px;
+    width: 92%;
+    max-width: 460px;
+    max-height: 86vh;
+    overflow: auto;
+    padding: 26px 30px;
+    box-shadow: 0 12px 40px rgba(16, 42, 67, 0.25);
+}
+
+.modal h3 {
+    font-size: 16px;
+    color: var(--primary-dark);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 响应式 */
+@media (max-width: 640px) {
+    .container { padding: 14px 12px; }
+    header { flex-direction: column; align-items: flex-start; }
+    .app-form { margin: 20px auto; padding: 26px 22px; }
+    table { font-size: 12px; }
+    table th, table td { padding: 8px 8px; }
+}

@@ -457,12 +457,12 @@ if ($isLoggedIn) {
                 <nav>
                     <?php if ($isLoggedIn): ?>
                         <span>欢迎, <?= escape($user['real_name'] ?? $user['username']) ?></span>
-                        <a href="user/change-password.php"><i class="fas fa-key"></i> 修改密码</a>
-                        <a href="user/logout.php"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+                        <a href="/user/change-password.php"><i class="fas fa-key"></i> 修改密码</a>
+                        <a href="/user/logout.php"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
                     <?php else: ?>
-                        <a href="user/login.php"><i class="fas fa-sign-in-alt"></i> 用户登录</a>
-                        <a href="admin/login.php"><i class="fas fa-user-cog"></i> 管理员登录</a>
-                        <a href="readme.html"><i class="fas fa-user-cog"></i> 关于本系统</a>
+                        <a href="/user/login.php"><i class="fas fa-sign-in-alt"></i> 用户登录</a>
+                        <a href="/admin/login.php"><i class="fas fa-user-cog"></i> 管理员登录</a>
+                        <a href="/readme.html"><i class="fas fa-user-cog"></i> 关于本系统</a>
                     <?php endif; ?>
                 </nav>
             </div>
@@ -475,7 +475,7 @@ if ($isLoggedIn) {
                 <i class="fas fa-file-excel"></i>
                 <h2>Excel数据查询系统</h2>
                 <p>请先登录以使用数据查询功能。如果您还没有账号，请联系管理员获取。</p>
-                <a href="user/login.php" class="btn btn-primary">
+                <a href="/user/login.php" class="btn btn-primary">
                     <i class="fas fa-sign-in-alt"></i> 立即登录
                 </a>
             </div>

@@ -1,284 +1,170 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Excel数据查询系统 - 使用说明</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-        }
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 40px 0;
-            margin-bottom: 30px;
-        }
-        .feature-card {
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-        }
-        .feature-card:hover {
-            transform: translateY(-5px);
-        }
-        .code-block {
-            background: #f8f9fa;
-            border-radius: 5px;
-            padding: 15px;
-            font-family: 'Courier New', Courier, monospace;
-        }
-        .section-title {
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel数据查询系统 - 使用说明</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI','Microsoft YaHei',Arial,sans-serif;line-height:1.7;color:#333;background:#f6f7fb}
+.top-nav{background:rgba(255,255,255,.96);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.1);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px}
+.top-nav .brand{font-size:18px;font-weight:700;color:#4a3f8a;text-decoration:none}
+.top-nav .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.top-nav .nav-links a{color:#555;text-decoration:none;font-size:14px;padding:6px 14px;border-radius:20px}
+.top-nav .nav-links a:hover,.top-nav .nav-links a.active{background:#667eea;color:#fff}
+.header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:40px 20px;text-align:center}
+.header h1{font-size:30px;margin-bottom:8px}
+.container{max-width:960px;margin:0 auto;padding:28px 20px 48px}
+section{background:#fff;border-radius:12px;padding:24px 28px;margin-bottom:22px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+h2{font-size:21px;color:#4a3f8a;border-bottom:2px solid #667eea;padding-bottom:8px;margin-bottom:16px}
+h3{font-size:16px;margin:18px 0 8px;color:#374151}
+p,li{font-size:15px}
+ul,ol{padding-left:22px;margin:8px 0}
+code{background:#eef0ff;color:#4a3f8a;padding:1px 6px;border-radius:4px;font-family:Consolas,Menlo,monospace;font-size:13px;word-break:break-all}
+.code{background:#1d2330;color:#d7e0ee;padding:14px 16px;border-radius:8px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-all;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+th,td{border:1px solid #e5e7eb;padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4ff;color:#4a3f8a}
+.note{background:#fff8e6;border-left:4px solid #f5a623;padding:12px 16px;border-radius:6px;margin:12px 0;font-size:14px}
+.footer{text-align:center;color:#999;font-size:13px;padding:10px 0 30px}
+@media(max-width:600px){.top-nav{padding:10px 14px}.header h1{font-size:23px}section{padding:18px}}
+</style>
 </head>
 <body>
-  <nav>
-                    <?php if ($isLoggedIn): ?>
-                        <span>欢迎,使用本系统</span>
-                        <a href="/tp/"><i class="fas fa-key"></i>返回首页</a>
-                      
-                </nav>   
- <div class="header text-center">
-        <div class="container">
-            <h1><i class="fas fa-file-excel"></i> Excel数据查询系统</h1>
-            <p class="lead">高效、安全的数据查询与管理平台</p>
-        </div>
-    </div>
+<nav class="top-nav">
+  <a href="/index.php" class="brand"><i class="fas fa-file-excel"></i> Excel数据查询系统</a>
+  <div class="nav-links">
+    <a href="/index.php">查询</a>
+    <a href="/user/login.php">登录</a>
+    <a href="/user/register.php">注册</a>
+    <a href="/admin/login.php">管理端</a>
+    <a href="/readme.html" class="active">使用说明</a>
+  </div>
+</nav>
+<div class="header">
+  <h1><i class="fas fa-file-excel"></i> Excel数据查询系统</h1>
+  <p>Excel 文件在线查询 · 查询 API · 企业微信 / QQ 机器人自动回复</p>
+</div>
+<div class="container">
 
-    <div class="container">
-        <div class="row mb-5">
-            <div class="col-md-8 mx-auto text-center">
-                <h2 class="section-title">项目简介</h2>
-                <p>Excel数据查询系统是一个基于Web的应用程序，用于管理和查询Excel格式的数据文件。系统支持多用户管理、数据搜索、批量导入导出等功能。</p>
-            </div>
-        </div>
+<section>
+<h2>系统简介</h2>
+<p>本系统用于管理和查询 Excel 格式的数据文件：管理员上传 .xls / .xlsx 名单文件，用户在网页上按关键词搜索，也可以通过企业微信机器人、QQ 机器人发送「类别 姓名」自动查询并收到回复。</p>
+<table>
+<tr><th>功能</th><th>说明</th></tr>
+<tr><td>文件管理</td><td>管理员上传、删除 Excel 文件（.xls / .xlsx），文件即一个查询类别</td></tr>
+<tr><td>网页查询</td><td>多关键词空格分隔、跨列匹配；分页浏览（每页 50 条）；CSV 下载；打印</td></tr>
+<tr><td>用户管理</td><td>管理端创建 / 编辑 / 禁用 / 删除用户；用户端可注册（管理员可关闭注册）、改密码</td></tr>
+<tr><td>查询 API</td><td><code>api/query.php</code>，供第三方 / 机器人调用，密钥鉴权</td></tr>
+<tr><td>企业微信机器人</td><td>智能机器人（URL 回调）与自建应用两种模式，成员发消息自动回复查询结果</td></tr>
+<tr><td>QQ 机器人</td><td>个人 QQ 扫码机器人（NapCat 桥接）+ QQ 开放平台官方机器人回调，私聊 / 群 @ 查询</td></tr>
+<tr><td>后台「API接入」页</td><td>集中配置 API 密钥、企微 / QQ 回调参数与白名单，查看调用日志，不必手改配置文件</td></tr>
+</table>
+</section>
 
-        <div class="row mb-5">
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="text-center mb-3">
-                        <i class="fas fa-search fa-3x text-primary"></i>
-                    </div>
-                    <h3 class="text-center">智能搜索</h3>
-                    <p>支持多关键词搜索，快速定位所需数据。可同时搜索多个Excel文件内容。</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="text-center mb-3">
-                        <i class="fas fa-shield-alt fa-3x text-success"></i>
-                    </div>
-                    <h3 class="text-center">安全可靠</h3>
-                    <p>多重安全验证，保护您的数据安全。支持用户权限管理和操作日志记录。</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="feature-card">
-                    <div class="text-center mb-3">
-                        <i class="fas fa-mobile-alt fa-3x text-info"></i>
-                    </div>
-                    <h3 class="text-center">响应式设计</h3>
-                    <p>适配各种设备，随时随地访问。完美支持PC、平板和手机端。</p>
-                </div>
-            </div>
-        </div>
+<section>
+<h2>网页查询使用说明</h2>
+<ol>
+<li>打开<a href="/index.php">系统首页</a>，先<strong>选择要查询的 Excel 文件</strong>（不选文件直接搜索会没有结果）。</li>
+<li>在搜索框输入关键词，可用空格分隔多个关键词，如 <code>张三 2026</code>，系统跨列匹配。</li>
+<li>结果分页显示，可翻页浏览；需要留存时点「下载」导出 CSV（UTF-8 编码，Excel 打开不乱码，长数字不会变科学计数法），或点「打印」打印结果表。</li>
+<li>普通用户从<a href="/user/login.php">用户登录</a>进入；没有账号时在<a href="/user/register.php">注册页</a>注册（若管理员关闭了注册，请联系管理员开通）。</li>
+</ol>
+<h3>查询语法（机器人 / API 通用）</h3>
+<p>格式：<code>类别 关键词</code>，类别对应文件名中包含的词。例如：</p>
+<div class="code">养老金 张三
+低保 李四
+补贴 王五</div>
+<p>系统会在文件名含该类别的文件中搜索关键词，并把匹配记录整行返回。关键词越具体，结果越少越准确。</p>
+</section>
 
-        <div class="row mb-5">
-            <div class="col-md-12">
-                <h2 class="section-title">系统功能</h2>
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th>功能模块</th>
-                                <th>功能描述</th>
-                                <th>支持格式</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>文件管理</td>
-                                <td>上传、下载、删除Excel文件</td>
-                                <td>.xls, .xlsx, .csv</td>
-                            </tr>
-                            <tr>
-                                <td>数据查询</td>
-                                <td>多关键词搜索，模糊匹配</td>
-                                <td>所有文本字段</td>
-                            </tr>
-                            <tr>
-                                <td>用户管理</td>
-                                <td>添加、编辑、删除用户账户</td>
-                                <td>-</td>
-                            </tr>
-                            <tr>
-                                <td>批量操作</td>
-                                <td>批量导入用户，批量审核</td>
-                                <td>.csv, .xlsx</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<section>
+<h2>管理端使用说明</h2>
+<ol>
+<li>从<a href="/admin/login.php">管理端登录</a>进入后台。</li>
+<li><strong>上传文件</strong>：上传 .xls / .xlsx 名单，文件名请带类别词（如「2026年养老金发放名单.xlsx」），机器人查询的「类别」就是靠文件名匹配的。</li>
+<li><strong>用户管理</strong>：创建 / 编辑 / 禁用 / 删除普通用户账号。</li>
+<li><strong>系统设置</strong>：站点名称、注册开关等。</li>
+<li><strong>API接入</strong>：配置查询 API 密钥、企业微信、QQ 机器人参数与白名单，并查看最近调用日志（见下文）。</li>
+</ol>
+<div class="note">名单数据敏感：请妥善保管管理员密码与 API 密钥；机器人通道建议设置成员 / 群白名单，只允许可信的人查询。</div>
+</section>
 
-        <div class="row mb-5">
-            <div class="col-md-6">
-                <h2 class="section-title">安装指南</h2>
-                <ol>
-                    <li>确保服务器环境满足要求：
-                        <ul>
-                            <li>PHP 7.4+</li>
-                            <li>MySQL 5.7+</li>
-                            <li>Apache/Nginx</li>
-                        </ul>
-                    </li>
-                    <li>克隆项目仓库：
-                        <div class="code-block mt-2">
-                            git clone https://github.com/your-repo/excel-query-system.git
-                        </div>
-                    </li>
-                    <li>安装依赖：
-                        <div class="code-block mt-2">
-                            composer install
-                        </div>
-                    </li>
-                    <li>导入数据库：
-                        <div class="code-block mt-2">
-                            mysql -u username -p database_name &lt; sql/schema.sql
-                        </div>
-                    </li>
-                    <li>配置环境变量：
-                        <div class="code-block mt-2">
-                            cp .env.example .env<br>
-                            vi .env
-                        </div>
-                    </li>
-                </ol>
-            </div>
-            <div class="col-md-6">
-                <h2 class="section-title">使用说明</h2>
-                <div class="accordion" id="usageAccordion">
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
-                                用户登录
-                            </button>
-                        </h2>
-                        <div id="collapseOne" class="accordion-collapse collapse show">
-                            <div class="accordion-body">
-                                <p>1. 访问系统首页</p>
-                                <p>2. 输入用户名和密码</p>
-                                <p>3. 点击"登录"按钮</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
-                                文件上传
-                            </button>
-                        </h2>
-                        <div id="collapseTwo" class="accordion-collapse collapse">
-                            <div class="accordion-body">
-                                <p>1. 点击"上传文件"按钮</p>
-                                <p>2. 选择要上传的Excel文件</p>
-                                <p>3. 填写文件描述信息</p>
-                                <p>4. 点击"提交"按钮</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
-                                数据查询
-                            </button>
-                        </h2>
-                        <div id="collapseThree" class="accordion-collapse collapse">
-                            <div class="accordion-body">
-                                <p>1. 在搜索框输入关键词</p>
-                                <p>2. 选择要搜索的文件</p>
-                                <p>3. 点击"搜索"按钮</p>
-                                <p>4. 查看搜索结果</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section>
+<h2>查询 API</h2>
+<div class="code">GET  /api/query.php?key=API密钥&amp;text=养老金 张三
+POST /api/query.php   参数 key=API密钥&amp;text=养老金 张三</div>
+<ul>
+<li><code>key</code>：API 密钥，在后台「API接入」页查看 / 重新生成；未配置或为默认弱密钥时接口拒绝服务。</li>
+<li><code>text</code>：查询内容，格式「类别 关键词」。</li>
+<li>返回 JSON，含 <code>success</code>、<code>message</code>、<code>text</code>（可直接回复用户的文本）、<code>data</code>、<code>total</code>、<code>file</code> 字段。</li>
+</ul>
+</section>
 
-     
+<section>
+<h2>企业微信机器人配置</h2>
+<h3>方式一：智能机器人（推荐，配置最少）</h3>
+<ol>
+<li>企业微信后台创建「智能机器人」，选择 API 模式 / URL 回调。</li>
+<li>先在本系统后台「API接入」页的企业微信区块生成并保存 Token 与 EncodingAESKey（EncodingAESKey 须为<strong>纯字母数字 43 位</strong>，含 <code>+</code>、<code>/</code> 会被企微拒绝；CorpID / AgentID / Secret 留空即可）。</li>
+<li>在企微机器人配置里填：URL = <code>https://你的域名/api/wecom.php</code>，Token / EncodingAESKey 与本站保存的完全一致，保存验证通过即可。</li>
+<li>成员在机器人对话里发「养老金 张三」，即可收到查询结果回复。</li>
+</ol>
+<h3>方式二：自建应用</h3>
+<ol>
+<li>企微管理后台 → 应用管理 → 自建应用 → 接收消息 → 设置 API 接收。</li>
+<li>后台「API接入」页填写 CorpID、AgentID、Secret、Token、EncodingAESKey 并保存（可填成员 UserID 白名单，空 = 不限制）。</li>
+<li>企微后台填 URL = <code>https://你的域名/api/wecom.php</code> 及相同 Token / EncodingAESKey，保存时本站验签解密通过即配置成功。</li>
+</ol>
+<p>未配置时回调接口返回 503 提示，不影响网页与 API 查询。查询日志在服务器 <code>cache/wecom.log</code>。</p>
+</section>
 
-        <div class="row mb-5">
-            <div class="col-md-12">
-                <h2 class="section-title">常见问题</h2>
-                <div class="accordion" id="faqAccordion">
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne">
-                                如何重置密码？
-                            </button>
-                        </h2>
-                        <div id="faqOne" class="accordion-collapse collapse show">
-                            <div class="accordion-body">
-                                <p>请联系系统管理员重置密码，或使用"忘记密码"功能通过邮箱重置。</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo">
-                                支持哪些Excel版本？
-                            </button>
-                        </h2>
-                        <div id="faqTwo" class="accordion-collapse collapse">
-                            <div class="accordion-body">
-                                <p>系统支持Excel 2007及以上版本(.xlsx)，以及Excel 97-2003(.xls)格式的文件。</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="accordion-item">
-                        <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree">
-                                文件大小限制是多少？
-                            </button>
-                        </h2>
-                        <div id="faqThree" class="accordion-collapse collapse">
-                            <div class="accordion-body">
-                                <p>默认文件大小限制为10MB，可在系统设置中调整。</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section>
+<h2>QQ 机器人配置</h2>
+<h3>方式一：个人 QQ 扫码机器人（NapCat）</h3>
+<ul>
+<li>服务器上以 Docker 运行 NapCat 并部署桥接服务后，管理员在后台「API接入」页的「QQ扫码机器人」区块扫码登录机器人小号。务必使用小号，个人号自动化有风控 / 冻结风险。</li>
+<li>用法：私聊发送「养老金 张三」；群里 @机器人 发送同样格式。非查询格式不回复，群聊未 @ 不响应。</li>
+<li>可在后台页设置 QQ 号 / 群白名单。部署细节见仓库 README 的 NapCat 章节。</li>
+</ul>
+<h3>方式二：QQ 开放平台官方机器人</h3>
+<ol>
+<li>在 QQ 开放平台（q.qq.com）创建机器人，取得 AppID / AppSecret。</li>
+<li>后台「API接入」页「QQ官方机器人」区块填好 AppID / AppSecret 并保存。</li>
+<li>开放平台 → 机器人 → 开发设置：回调地址填 <code>https://你的域名/api/qqbot.php</code>，勾选群聊 @ 消息、单聊消息事件，保存触发验证（本站配置须先保存好才能通过）。</li>
+<li>群里 @机器人 或私聊发送「养老金 张三」即可查询。</li>
+</ol>
+</section>
 
-        <div class="row">
-            <div class="col-md-12 text-center">
-                <div class="card">
-                    <div class="card-body">
-                        <h3 class="card-title">技术支持</h3>
-                        <p class="card-text">
-                            <i class="fas fa-envelope me-2"></i> admin@ypvps.com<br>
-                            <i class="fas fa-phone me-2"></i> QQ 278910201
-                        </p>
-                        <p class="text-muted">© 2025 Excel数据查询系统 版权所有 </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<section>
+<h2>常见问题</h2>
+<h3>网页搜索没结果？</h3>
+<p>先确认已选择 Excel 文件再搜索；关键词去掉多余空格后重试；确认该文件已由管理员上传且包含所查内容。</p>
+<h3>机器人发了消息没回复？</h3>
+<ul>
+<li>确认发送格式为「类别 关键词」，类别须与文件名中的词一致。</li>
+<li>企微：检查后台「API接入」页配置是否保存、企微后台 URL / Token / EncodingAESKey 是否与本站一致、是否在白名单内。</li>
+<li>QQ 扫码机器人：检查后台页登录状态是否在线，掉线需重新扫码；群聊须 @机器人。</li>
+<li>QQ 官方机器人：检查开放平台回调地址与事件勾选、AppID / AppSecret 是否与后台页一致。</li>
+</ul>
+<h3>支持哪些文件？</h3>
+<p>.xlsx（Excel 2007 及以上）与 .xls（Excel 97-2003）。下载的 CSV 为 UTF-8 编码，可直接用 Excel 打开。</p>
+<h3>忘记密码？</h3>
+<p>普通用户请联系管理员在后台重置；管理员密码请联系系统维护人员处理。</p>
+</section>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<section>
+<h2>部署与环境</h2>
+<ul>
+<li>PHP 8.3+（兼容 8.4），MySQL 5.7+ / MariaDB 10.3+，扩展 pdo_mysql、mbstring、zip、gd。</li>
+<li>复制 <code>includes/config.sample.php</code> 为 <code>includes/config.php</code> 填数据库信息，导入 <code>sql.sql</code>，建好 <code>uploads/excel</code> 目录后访问 <code>install.php</code> 完成安装，安装后请删除或禁止公网访问 install.php。</li>
+<li>安全：Web 服务器须禁止公网访问 <code>includes/</code>、<code>uploads/</code>、<code>cache/</code>、<code>sql.sql</code> 等敏感路径。</li>
+<li>完整部署与机器人桥接细节见项目仓库 README。</li>
+</ul>
+</section>
+
+</div>
+<div class="footer">Excel数据查询系统 · 使用说明</div>
 </body>
 </html>

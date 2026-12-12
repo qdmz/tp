@@ -41,7 +41,7 @@ class Auth {
     
     public function requireLogin() {
         if (!$this->isLoggedIn()) {
-            header('Location: /excel-query-system/admin/login.php');
+            header('Location: /admin/login.php');
             exit();
         }
     }

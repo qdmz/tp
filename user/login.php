@@ -8,7 +8,7 @@ $userAuth = new UserAuth();
 
 // 如果已登录，跳转到首页
 if ($userAuth->isLoggedIn()) {
-    header('Location: ../index.php');
+    header('Location: /index.php');
     exit();
 }
 
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (empty($username) || empty($password)) {
         $error = '请输入用户名和密码';
     } elseif ($userAuth->login($username, $password)) {
-        header('Location: ../index.php');
+        header('Location: /index.php');
         exit();
     } else {
         $error = '用户名或密码错误';
@@ -81,11 +81,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     </button>
                     
                     <div class="login-footer">
-                        <a href="../index.php">
+                        <a href="/index.php">
                             <i class="fas fa-home"></i> 返回首页
                         </a>
                         <span style="margin: 0 10px;">|</span>
-                        <a href="register.php">
+                        <a href="/user/register.php">
                             <i class="fas fa-user-plus"></i> 注册账号
                         </a>
                     </div>

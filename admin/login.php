@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         </button>
                         
                         <div class="login-footer">
-                            <a href="../index.php">
+                            <a href="/index.php">
                                 <i class="fas fa-arrow-left"></i> 返回首页
                             </a>
                         </div>

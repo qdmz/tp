@@ -11,7 +11,7 @@ $error = '';
 $success = '';
 
 if (defined('ALLOW_REGISTRATION') && ALLOW_REGISTRATION == 0) {
-    die('<div class="alert alert-danger"><i class="fas fa-times-circle"></i> 注册功能已关闭，请联系管理员。</div><p><a href="login.php">返回登录</a></p>');
+    die('<div class="alert alert-danger"><i class="fas fa-times-circle"></i> 注册功能已关闭，请联系管理员。</div><p><a href="/user/login.php">返回登录</a></p>');
 }
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $data = [
@@ -109,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 </button>
                 
                 <div style="text-align: center; margin-top: 20px;">
-                    <a href="login.php" style="color: #667eea; text-decoration: none;">
+                    <a href="/user/login.php" style="color: #667eea; text-decoration: none;">
                         <i class="fas fa-arrow-left"></i> 返回登录
                     </a>
                 </div>

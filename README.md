@@ -65,6 +65,7 @@ chmod 755 uploads
 
 ```
 ├── index.php              # 用户端首页（搜索+结果）
+├── readme.html            # 使用说明页（网页查询/API/企微/QQ机器人配置）
 ├── export.php             # CSV下载/打印（GET参数）
 ├── install.php            # 安装向导
 ├── admin/                # 管理端
@@ -229,3 +230,7 @@ docker run -d --name tp-napcat --restart unless-stopped \
 4. 群里 @机器人 或私聊发「低保 张三」即可查询。日志 `cache/qqbot.log`。未配置时接口返回 503 提示。
 
 后台「API接入」页现含四块：API 查询接口、企业微信接入、QQ扫码机器人（登录状态/扫码二维码/白名单）、QQ官方机器人（回调地址/AppID/AppSecret），及四类调用日志。
+
+## 更新记录
+
+- 页眉/登录/注册/首页站内链接全部改为根相对绝对路径（如 `/index.php`、`/user/login.php`），修复子目录页面（`/user/`、`/admin/`）下相对路径解析错误；`includes/auth.php` 未登录跳转改 `/admin/login.php`（原写死 `/excel-query-system/...`）；readme.html 顶部写死的 `/tp/` 返回首页改为站内导航，并按新功能（查询 API、企业微信智能机器人/自建应用、QQ 扫码/官方机器人、后台「API接入」页）重写使用说明。

@@ -12,7 +12,6 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -207,12 +206,13 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 <body class="unify-fix">
 <?php if ($showNav): ?>
 <nav class="top-nav">
-    <a href="index.php" class="brand"><i class="fas fa-file-excel"></i> <?= htmlspecialchars($title) ?></a>
+    <a href="/index.php" class="brand"><i class="fas fa-file-excel"></i> <?= htmlspecialchars($title) ?></a>
     <div class="nav-links">
-        <a href="index.php" <?= $currentPage == 'index.php' ? 'class="active"' : '' ?>>查询</a>
-        <a href="user/login.php" <?= $currentPage == 'login.php' ? 'class="active"' : '' ?>>登录</a>
-        <a href="user/register.php" <?= $currentPage == 'register.php' ? 'class="active"' : '' ?>>注册</a>
-        <a href="admin/login.php" <?= $currentPage == 'login.php' && strpos($_SERVER['REQUEST_URI'], 'admin') !== false ? 'class="active"' : '' ?>>管理端</a>
+        <a href="/index.php" <?= $currentPage == 'index.php' ? 'class="active"' : '' ?>>查询</a>
+        <a href="/user/login.php" <?= $currentPage == 'login.php' ? 'class="active"' : '' ?>>登录</a>
+        <a href="/user/register.php" <?= $currentPage == 'register.php' ? 'class="active"' : '' ?>>注册</a>
+        <a href="/admin/login.php" <?= $currentPage == 'login.php' && strpos($_SERVER['REQUEST_URI'], 'admin') !== false ? 'class="active"' : '' ?>>管理端</a>
+        <a href="/readme.html">使用说明</a>
     </div>
 </nav>
 <?php endif; ?>
